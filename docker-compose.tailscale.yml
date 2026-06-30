@@ -31,6 +31,22 @@ services:
     network_mode: service:tailscale
     depends_on:
       - tailscale
+      - redditp-api
+
+  redditp-api:
+    build:
+      context: ./server
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+    environment:
+      PORT: 3000
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:?set REDDIT_CLIENT_ID}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:?set REDDIT_CLIENT_SECRET}
+    network_mode: service:tailscale
+    depends_on:
+      - tailscale
 
 networks:
   redditp-tailnet:

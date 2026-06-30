@@ -11,6 +11,9 @@ var rp = {};
 var galleryOffset = 0;
 var localDevApi = false;
 var redditpApiBaseUrl = "https://api.redditp.com";
+if (window.location.hostname.slice(-7) === ".ts.net") {
+  redditpApiBaseUrl = "/api";
+}
 if (localDevApi) {
   redditpApiBaseUrl = "http://localhost:3000";
 }

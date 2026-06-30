@@ -50,3 +50,6 @@ node_modules
 /test-results
 /build
 .claude/settings.local.json
+
+# Local Tailscale state for docker-compose.tailscale.yml.
+/data/

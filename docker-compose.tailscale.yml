@@ -1,0 +1,37 @@
+services:
+  tailscale:
+    hostname: ${TAILNET_NAME:-redditp}
+    image: tailscale/tailscale:stable
+    volumes:
+      - ./data/tailscale:/var/lib/tailscale
+      - ./ts-serve.redditp.json:/config/ts-serve.json:ro
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+      - sys_module
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_SERVE_CONFIG: /config/ts-serve.json
+      TS_AUTH_ONCE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_HOST: ${TAILNET_NAME:-redditp}
+    restart: unless-stopped
+    networks:
+      - redditp-tailnet
+
+  redditp:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+    volumes:
+      - .:/usr/share/nginx/html:ro
+      - ./nginx.tailscale.conf:/etc/nginx/conf.d/default.conf:ro
+    network_mode: service:tailscale
+    depends_on:
+      - tailscale
+
+networks:
+  redditp-tailnet:
+    name: redditp-tailnet
